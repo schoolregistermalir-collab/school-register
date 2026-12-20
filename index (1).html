@@ -951,8 +951,10 @@ body{background:var(--bg);padding-bottom:30px}
 <div class="bs">
 <button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="FORMMAKE('admission')">Admission form</button>
 <button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="FORMMAKE('service')">Service card form</button>
-<button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="LETTERPADMAKE('colour')">Letter pad (colour)</button>
-<button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="LETTERPADMAKE('plain')">Letter pad (plain)</button>
+<button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="LETTERPADMAKE('colour')">Letter pad PDF (colour)</button>
+<button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="LETTERPADWORD('colour')">Letter pad Word (colour)</button>
+<button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="LETTERPADMAKE('plain')">Letter pad PDF (plain)</button>
+<button class="bn tb" style="background:#fafafa;color:#333;border:1px solid #ccc" onclick="LETTERPADWORD('plain')">Letter pad Word (plain)</button>
 </div>
 </div>
 
@@ -6512,18 +6514,18 @@ p.ctxt("gbsspirbuxvillage@gmail.com",lx+LS/2,ly-11,7,false,GREYT);
 /* school name and SEMIS code, centred in the space to the right of the logo */
 SERIF(true);
 var rcx=((lx+LS+18)+(W-44))/2;
-p.ctxt("GOVERNMENT BOYS SECONDARY SCHOOL",rcx,ly+LS-20,15.5,true,INK);
-p.ctxt("PIR BUX VILLAGE",rcx,ly+LS-37,13,true,INK);
-p.ctxt("SEMIS CODE: 408170183",rcx,ly+LS-52,8.5,true,INK);
+p.ctxt("GOVERNMENT BOYS SECONDARY SCHOOL",rcx,ly+LS-12,15.5,true,INK);
+p.ctxt("PIR BUX VILLAGE",rcx,ly+LS-29,13,true,INK);
+p.ctxt("SEMIS CODE: 408170183",rcx,ly+LS-44,8.5,true,INK);
 /* one rule under the header */
-p.hr(INK,1.6,44,ly-26,W-44,ly-26);
+p.hr(INK,3.2,44,ly-19,W-44,ly-19);
 /* Ref No and Date line */
 var ry=ly-48;
 p.txt("Ref No: GBSS/PBV/________________________",44,ry,10,true,INK);
 var dt="Date: ____ / ____ / 202__";
 p.txt(dt,W-44-TW(dt,10,true),ry,10,true,INK);
 /* footer: a rule, then the address on its own line */
-p.hr(INK,1,44,52,W-44,52);
+p.hr(INK,3.2,44,52,W-44,52);
 var lab="Address: ",adr="Near Bismillah Masjid, Main Korangi Industrial Road, Sector 20, Murtaza Chowrangi, District Malir Karachi";
 var fx=(W-(TW(lab,7.6,true)+TW(adr,7.6,false)))/2;
 p.txt(lab,fx,38,7.6,true,INK);
@@ -6543,6 +6545,75 @@ var nm=(style==="plain")?"Letter_Pad_Plain.pdf":"Letter_Pad_Colour.pdf";
 DL(new Blob([buf],{type:"application/pdf"}),nm);
 SM("Letter pad saved. Print as many as you need.");
 }catch(e){SM("Could not build the letter pad: "+(e&&e.message?e.message:e),1);}}
+
+/* Word (.docx) version of the letter pad, built here so no outside tool is needed.
+   Same layout as the PDF: logo with the email under it, name, SEMIS code,
+   bold rule, Ref No and Date line, faded watermark behind the text, address in the footer. */
+function LETTERPADDOCX(style){
+var colour=(style!=="plain");
+var INKH=colour?String(SET.pdfColor||"#0e3a25").replace("#","").toUpperCase():"000000";
+var GRH="5A6B63";
+function imgOf(u){var m=/^data:(image\/(png|jpeg));base64,/.exec(String(u||""));
+  if(!m)return null;return {ext:m[2]==="png"?"png":"jpg",mime:m[1],b64:u.split(",")[1]};}
+var logoSrc=colour?((LOGO&&LOGO.data)?LOGO.data:SCHOOLLOGO):(GRAYLOGO||((LOGO&&LOGO.data)?LOGO.data:SCHOOLLOGO));
+var lg=imgOf(logoSrc),wm=imgOf(WMLOGO);
+var lgW=colour&&LOGO&&LOGO.data?(LOGO.w||360):400,lgH=colour&&LOGO&&LOGO.data?(LOGO.h||360):400;
+var EMU=12700; /* one point in EMU */
+var LOGOPT=70,lgCy=Math.round(LOGOPT*lgH/lgW);
+var WMPT=300;
+function picXml(id,name,rid,cx,cy){
+return '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="'+name+'"/><pic:cNvPicPr/></pic:nvPicPr>'+
+'<pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'+
+'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>';}
+var NSA='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
+function run(t,o){o=o||{};
+var rp='<w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/>'+(o.b?'<w:b/>':'')+(o.u?'<w:u w:val="single"/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+(o.sz||22)+'"/></w:rPr>';
+return '<w:r>'+rp+'<w:t xml:space="preserve">'+XE(t)+'</w:t></w:r>';}
+function para(inner,o){o=o||{};
+return '<w:p><w:pPr>'+(o.border||'')+(o.tabs||'')+'<w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'" w:line="'+(o.line||276)+'" w:lineRule="auto"/>'+(o.ind?'<w:ind w:left="'+o.ind+'"/>':'')+'<w:jc w:val="'+(o.jc||'left')+'"/></w:pPr>'+inner+'</w:p>';}
+/* header: table with logo block left, name block right */
+var LCOL=2300,RCOL=9026-LCOL;
+var logoRun='<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+(LOGOPT*EMU)+'" cy="'+(lgCy*EMU)+'"/><wp:docPr id="11" name="School logo"/><wp:cNvGraphicFramePr><a:graphicFrameLocks '+NSA+' noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic '+NSA+'><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'+picXml(11,"logo.jpg","rIdL",LOGOPT*EMU,lgCy*EMU)+'</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+var leftCell='<w:tc><w:tcPr><w:tcW w:w="'+LCOL+'" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>'+
+  para(logoRun,{jc:'center'})+para(run("gbsspirbuxvillage@gmail.com",{sz:15,c:GRH}),{jc:'center',before:60})+'</w:tc>';
+var rightCell='<w:tc><w:tcPr><w:tcW w:w="'+RCOL+'" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>'+
+  para(run("GOVERNMENT BOYS SECONDARY SCHOOL",{b:1,sz:27,c:INKH}),{jc:'center'})+
+  para(run("PIR BUX VILLAGE",{b:1,sz:26,c:INKH}),{jc:'center',before:40})+
+  para(run("SEMIS CODE: 408170183",{b:1,sz:17,c:INKH}),{jc:'center',before:40})+'</w:tc>';
+var nob='<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
+var table='<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/>'+nob+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="'+LCOL+'"/><w:gridCol w:w="'+RCOL+'"/></w:tblGrid><w:tr>'+leftCell+rightCell+'</w:tr></w:tbl>';
+/* watermark, anchored behind the text and centred on the page */
+var WME=WMPT*EMU,PW=11906*635,PH=16838*635;
+var wmRun='<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251659264" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>'+Math.round((PW-WME)/2)+'</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>'+Math.round((PH-WME)/2)+'</wp:posOffset></wp:positionV><wp:extent cx="'+WME+'" cy="'+WME+'"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="12" name="Watermark"/><wp:cNvGraphicFramePr/><a:graphic '+NSA+'><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'+picXml(12,"watermark.jpg","rIdW",WME,WME)+'</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>';
+var ruleB='<w:pBdr><w:bottom w:val="single" w:sz="24" w:space="1" w:color="'+INKH+'"/></w:pBdr>';
+var header='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'+
+  para(wmRun,{})+table+para('',{border:ruleB,before:0,line:200})+'</w:hdr>';
+var ftRule='<w:pBdr><w:top w:val="single" w:sz="24" w:space="6" w:color="'+INKH+'"/></w:pBdr>';
+var footer='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+  para(run("Address: ",{b:1,sz:15,c:INKH})+run("Near Bismillah Masjid, Main Korangi Industrial Road, Sector 20, Murtaza Chowrangi, District Malir Karachi",{sz:15,c:GRH}),{jc:'center',border:ftRule,line:240})+'</w:ftr>';
+var tabs='<w:tabs><w:tab w:val="right" w:pos="9026"/></w:tabs>';
+var body=para(run("Ref No: GBSS/PBV/________________________",{b:1,sz:20,c:INKH})+'<w:r><w:tab/></w:r>'+run("Date: ____ / ____ / 202__",{b:1,sz:20,c:INKH}),{tabs:tabs,before:120,after:360});
+var document_='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+
+  '<w:sectPr><w:headerReference w:type="default" r:id="rIdHdr"/><w:footerReference w:type="default" r:id="rIdFtr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="2900" w:right="1440" w:bottom="1800" w:left="1440" w:header="480" w:footer="640" w:gutter="0"/></w:sectPr></w:body></w:document>';
+var REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
+var rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdDoc" Type="'+REL+'officeDocument" Target="word/document.xml"/></Relationships>';
+var docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdHdr" Type="'+REL+'header" Target="header1.xml"/><Relationship Id="rIdFtr" Type="'+REL+'footer" Target="footer1.xml"/></Relationships>';
+var hdrRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdL" Type="'+REL+'image" Target="media/logo.'+lg.ext+'"/><Relationship Id="rIdW" Type="'+REL+'image" Target="media/watermark.'+(wm?wm.ext:"jpg")+'"/></Relationships>';
+var files=[{name:"[Content_Types].xml",data:ENC(ct)},{name:"_rels/.rels",data:ENC(rootRels)},
+  {name:"word/document.xml",data:ENC(document_)},{name:"word/_rels/document.xml.rels",data:ENC(docRels)},
+  {name:"word/header1.xml",data:ENC(header)},{name:"word/footer1.xml",data:ENC(footer)},
+  {name:"word/_rels/header1.xml.rels",data:ENC(hdrRels)},
+  {name:"word/media/logo."+lg.ext,data:B64B(lg.b64)}];
+if(wm)files.push({name:"word/media/watermark."+wm.ext,data:B64B(wm.b64)});
+return ZIP(files);}
+function LETTERPADWORD(style){
+try{
+var buf=LETTERPADDOCX(style);
+var nm=(style==="plain")?"Letter_Pad_Plain.docx":"Letter_Pad_Colour.docx";
+DL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),nm);
+SM("Letter pad Word file saved. Open it in Word to write your letter.");
+}catch(e){SM("Could not build the Word letter pad: "+(e&&e.message?e.message:e),1);}}
 
 /* ============ receipt for papers received or handed over ============
    One A4 page holding the same receipt twice: the office keeps the top
