@@ -163,6 +163,9 @@ body{background:#f3f6f4}
 .fcard .rw:last-child{margin-bottom:6px}
 select{appearance:none;-webkit-appearance:none;background-color:#fbfdfc!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230f3d26' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:38px!important}
 label{font-size:12.5px}
+/* blank forms: buttons sit in a neat two column grid on phones, so none spill off the screen */
+.psec[data-sec="forms"] .bs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 10px}
+.psec[data-sec="forms"] .bs .bn{flex:none;width:100%;min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.25;padding:12px 8px;min-height:64px;font-size:13px;word-break:normal}
 </style>
 <style>
 /* ============ premium layer, sits over the base styles ============ */
